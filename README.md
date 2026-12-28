@@ -6,6 +6,10 @@
 
 [Explore the analysis](analysis.ipynb) · [Download the offline classifier](Galaxy10.html) · [Inspect the CNN](model.py)
 
+![Ten Galaxy10 test galaxies with observed labels and eight-view CNN predictions. The disturbed and tightly wound examples are both mistaken for loosely wound spirals.](figures/galaxy-gallery.jpg)
+
+Compare the second and third galaxies in the bottom row. Their spiral arms wind differently, yet the CNN assigns both to the same class. The gallery shows the first test example from each class, including both mistakes. [Image credits](#data-credit) · [Rebuild the gallery](gallery.py)
+
 ## Try the classifier
 
 Download the raw HTML file from GitHub and open it locally in a modern browser. Choose one of the ten examples or import a centered galaxy image. Toggle eight-view averaging to compare predictions. The French interface shows the four highest scores. All computation runs locally in a web worker. Uploaded images stay on your device.
@@ -57,6 +61,7 @@ For the full workflow, install the remaining dependencies and check the checkpoi
 python -m pip install -r requirements.txt
 python verify.py
 python figures.py
+python gallery.py
 python build_demo.py
 ```
 
