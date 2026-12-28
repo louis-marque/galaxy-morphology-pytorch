@@ -1,2 +1,83 @@
-# galaxy-morphology-pytorch
-Galaxy10 DECaLS morphology classification with PyTorch. Comparing a custom CNN, ResNet-18 and eight-view inference.
+# Galaxy morphology with PyTorch
+
+**Does a galaxy look like a different class when you rotate it?** I trained a small convolutional network on Galaxy10 DECaLS and compared it with a fine-tuned ResNet-18. Averaging eight orientations helped the smaller CNN most. It corrected 11 validation errors and introduced five, a net gain of six galaxies.
+
+**183 of 225 test galaxies classified correctly** · 81.33% accuracy · 0.8041 macro F1
+
+[Explore the analysis](analysis.ipynb) · [Download the offline classifier](Galaxy10.html) · [Inspect the CNN](model.py)
+
+## Try the classifier
+
+Download the raw HTML file from GitHub and open it locally in a modern browser. Choose one of the ten examples or import a centered galaxy image. Toggle eight-view averaging to compare predictions. The French interface shows the four highest scores. All computation runs locally in a web worker. Uploaded images stay on your device.
+
+The demo embeds the trained weights and one resized test example per class. It folds batch normalization into convolution weights. The ten example predictions match the PyTorch classes, with maximum absolute probability error below 0.000001 in a JavaScript engine check. Browser resizing of new images can differ from training preprocessing. Treat scores as uncalibrated, especially on images from other surveys.
+
+## Experiment
+
+The source contains 17,675 images after duplicate removal. I first selected 150 galaxies per class for a pilot and made a stratified 70/15/15 split. I retained the validation and test sets, then expanded training with all remaining images. The final split contains **17,225 training, 225 validation and 225 test** galaxies. The evaluation sets are nearly balanced, while training retains the remaining class imbalance.
+
+The network has four convolutional blocks with 16, 32, 64 and 96 channels. Each applies batch normalization, ReLU and max pooling. Adaptive pooling produces 3 × 3 features per channel. A linear layer predicts ten classes. Training used 96 × 96 RGB images, AdamW, a learning rate of 0.001, batches of 64 and 30 epochs. Each training image received a random quarter turn and optional reflection. Epoch 28 achieved the highest single-view validation macro F1 in the final run.
+
+I compared the original view with the average of eight softmax vectors from the dihedral group of the square. The ensemble gave both networks equal weight. For ResNet-18, I started with frozen ImageNet features, progressively unfroze residual stages and then trained all layers for 20 epochs with cosine decay. The table records the final Colab comparison. The included training script focuses on the selected CNN.
+
+| Validation strategy | Correct | Accuracy | Macro F1 |
+|---|---:|---:|---:|
+| CNN, original | 173 | 76.89% | 0.7690 |
+| **CNN, eight views** | **179** | **79.56%** | **0.7933** |
+| ResNet-18, original | 176 | 78.22% | 0.7801 |
+| ResNet-18, eight views | 176 | 78.22% | 0.7715 |
+| Ensemble, original | 176 | 78.22% | 0.7796 |
+| Ensemble, eight views | 177 | 78.67% | 0.7766 |
+
+## Where the model fails
+
+![Confusion matrix showing counts for each of the ten classes](figures/confusion.png)
+
+The CNN identified all 23 edge-on galaxies with a bulge, but only 7 of 22 disturbed galaxies. Seven of the 23 tightly wound unbarred spirals were classified as loosely wound. These distinctions deserve closer inspection before extending the classifier to other surveys.
+
+| Selected CNN on test | Estimate | 95% bootstrap interval |
+|---|---:|---:|
+| Accuracy | 81.33% | 76.89–85.33% |
+| Macro F1 | 0.8041 | 0.7544–0.8486 |
+
+Intervals use 10,000 resamples within true classes, with one observation per galaxy. They condition on a fitted checkpoint and the class mix. Training variability and model selection are outside these intervals. An early baseline already used the test split. Treat this as a project benchmark. A fresh holdout would provide stronger evidence of generalization.
+
+## Reproduce the results
+
+Use Python 3.11 or 3.12 from the repository root. To audit the saved predictions without PyTorch or the original dataset, run
+
+```bash
+python -m pip install numpy scikit-learn
+python report.py
+```
+
+For the full workflow, install the remaining dependencies and check the checkpoint against the examples.
+
+```bash
+python -m pip install -r requirements.txt
+python verify.py
+python figures.py
+python build_demo.py
+```
+
+Open [analysis.ipynb](analysis.ipynb) in Jupyter with the same environment. For an optional browser check, install Playwright, run `python -m playwright install chromium`, then run `python check_demo.py`.
+
+To retrain, download [Galaxy10_DECals_NoDuplicated.h5](https://zenodo.org/records/10845026/files/Galaxy10_DECals_NoDuplicated.h5?download=1) and run
+
+```bash
+python train.py Galaxy10_DECals_NoDuplicated.h5
+```
+
+The script verifies the source checksum, uses the saved split and writes a new candidate.npz. The original weights remain intact. Training used a Colab T4 GPU. Hardware and library differences can change the best epoch.
+
+## Included artifacts
+
+- [cnn.npz](artifacts/cnn.npz) contains the selected PyTorch state dictionary as numeric arrays.
+- [split.npz](artifacts/split.npz) contains zero-based HDF5 row indices in the original experiment order.
+- [results.npz](artifacts/results.npz) contains test labels and averaged probabilities, validation labels and per-view probabilities, plus ten example tensors. The first test example of each morphology was used, including mistakes.
+
+## Data credit
+
+W. Henry Leung and Jo Bovy, [Galaxy10 DECaLS, v1](https://doi.org/10.5281/zenodo.10845026), Zenodo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Images originate from the DESI Legacy Imaging Surveys and annotations from Galaxy Zoo volunteers. This project uses the duplicate-removed version, subsets the labels, resizes images to 96 × 96 and applies rotations and reflections. Class names are shortened and translated in the demo. The full HDF5 file remains on Zenodo.
+
+Project by Louis Marque.

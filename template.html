@@ -1,0 +1,15 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galaxy10 · Atlas des morphologies</title>
+<style>
+*{box-sizing:border-box}body{background:#09121f;color:#f4f4ef;margin:0 auto;padding:4vw;max-width:1060px;font:16px/1.5 system-ui}header,section{display:flex;justify-content:space-between;align-items:center;gap:4%}header{border-bottom:1px solid #334354;padding-bottom:18px}small{color:#8cdad0;letter-spacing:2px;font:13px monospace}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.05em;margin:28px 0 16px}h2{font-size:26px;margin:6px 0}article{width:53%}figure{width:40%;margin:0}canvas{width:100%;display:block;border-radius:12px;background:black}section{padding:24px;background:#111f30;border-radius:18px}strong{float:right}p{margin:14px 0 5px}figcaption,footer,aside{color:#afbed1;font-size:14px;margin-top:12px}.track{background:#25364a;border-radius:4px;overflow:hidden}.track div{height:6px;background:#87e2cc}label{cursor:pointer}input{accent-color:#87e2cc}.upload{background:#a2e8d9;color:#102334;border-radius:8px;padding:10px 18px;font-weight:650}#samples{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:12px}button{background:none;border:0;padding:0;cursor:pointer}img{width:100%;display:block;border-radius:7px}button:hover,button:focus{outline:2px solid #a2e8d9}a{color:inherit}@media(max-width:670px){section{display:block;padding:16px}article,figure{width:100%}figure{margin-bottom:20px}#samples{grid-template-columns:repeat(5,1fr)}header{font-size:13px}.upload{padding:7px}}
+</style>
+<header><small>GALAXY10 / DECaLS</small><label class="upload">Importer une image<input id="upload" type="file" accept="image/png,image/jpeg" hidden></label></header>
+<h1>Quelle forme a cette galaxie ?</h1>
+<section><figure><canvas id="sky" width="96" height="96"></canvas><figcaption id="label"></figcaption></figure>
+<article><small>PRÉDICTION DU CNN</small><h2 id="status" aria-live="polite">Chargement…</h2>
+<label><input type="checkbox" id="tta" checked> Moyenne sur 8 orientations</label><div id="scores"></div>
+<aside>Les quatre scores les plus élevés sur dix classes. Ces scores ne sont pas calibrés.</aside></article></section>
+<p>Choisis une galaxie du jeu de test</p><div id="samples"></div>
+<footer>Calcul local, sans envoi d’image. Utilise une vue centrée sur une seule galaxie. Les images externes peuvent différer des observations DECaLS. Le navigateur redimensionne les images importées à 96 × 96 pixels.<br>Images · <a href="https://zenodo.org/records/10845026">Galaxy10 DECaLS, W. Henry Leung et Jo Bovy</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Extraits redimensionnés à 96 × 96 pixels. Démo de Louis Marque.</footer>
+<script>const payload=/*DATA*/;
+/*ENGINE*/</script></html>
