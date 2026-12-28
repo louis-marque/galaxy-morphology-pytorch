@@ -52,8 +52,12 @@ const byId=id=>document.getElementById(id);
 const decode=s=>new Float32Array(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer);
 let weights=payload.weights.map(pair=>pair.map(decode)),serial=0;
 const ctx=byId('sky').getContext('2d');
+let selected=-1, request=0, ready=false;
 function classify(){
-  byId('status').textContent='Calcul en cours…';
+  if(!ready)return;
+  byId('result').setAttribute('aria-busy','true');
+  byId('status').textContent='Analyse en cours…';
+  byId('scores').replaceChildren();
   worker.postMessage({weights,pixels:ctx.getImageData(0,0,96,96).data,views:byId('tta').checked?8:1,id:++serial});
   weights=null;
 }
@@ -62,25 +66,42 @@ worker.onmessage=({data:{id,mean}})=>{
   const ranking=mean.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
   byId('status').textContent=payload.names[ranking[0][1]];
   byId('scores').innerHTML=ranking.slice(0,4).map(([v,i])=>
-    '<p>'+payload.names[i]+'<strong>'+(100*v).toFixed(1)+' %</strong></p><div class="track"><div style="width:'+100*v+'%"></div></div>').join('');
+    '<div class="score"><p>'+payload.names[i]+'<strong>'+(100*v).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' %</strong></p><div class="track"><div style="width:'+100*v+'%"></div></div></div>').join('');
   byId('scores').dataset.values=JSON.stringify(mean);
+  byId('result').setAttribute('aria-busy','false');
 };
-function show(image,label){
+worker.onerror=()=>{
+  byId('result').setAttribute('aria-busy','false');
+  byId('status').textContent='Analyse indisponible';
+  byId('error').textContent='Ouvre le fichier téléchargé dans un navigateur récent.';
+};
+function show(image,i){
   const n=Math.min(image.width,image.height);
+  ctx.fillStyle='#000';ctx.fillRect(0,0,96,96);
   ctx.drawImage(image,(image.width-n)/2,(image.height-n)/2,n,n,0,0,96,96);
-  byId('label').textContent=label;
+  ready=true;selected=i;
+  byId('error').textContent='';
+  byId('source').textContent=i<0?'Image importée':'Classe de référence';
+  byId('label').textContent=i<0?'Recadrage centré':payload.names[i];
+  byId('tag').textContent=i<0?'Photo personnelle':'DECaLS  ·  '+String(i+1).padStart(2,'0');
+  byId('count').textContent=i<0?'10 exemples':(i+1)+' sur 10';
+  Array.from(byId('samples').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
   classify();
 }
 payload.examples.forEach((url,i)=>{
   const image=new Image(),button=document.createElement('button');
   image.alt=payload.names[i];button.title=image.alt;
-  button.onclick=()=>show(image,'Annotation · '+image.alt);
-  if(i===5)image.onload=button.onclick;
+  button.onclick=()=>{request++;show(image,i)};
+  if(i===5)image.onload=()=>{if(!request)show(image,i)};
   image.src=url;button.append(image);byId('samples').append(button);
 });
 byId('tta').onchange=classify;
 byId('upload').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
-  try{const img=await createImageBitmap(file);show(img,'Image personnelle · recadrage centré');img.close()}
-  catch{byId('label').textContent='Image illisible. Choisis un fichier PNG ou JPEG.'}
+  const ticket=++request;e.target.value='';
+  try{
+    const img=await createImageBitmap(file);
+    if(ticket===request)show(img,-1);
+    img.close();
+  }catch{if(ticket===request)byId('error').textContent='Image illisible. Choisis un fichier PNG ou JPEG.'}
 };
