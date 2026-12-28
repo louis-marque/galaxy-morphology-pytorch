@@ -6,7 +6,7 @@
 
 [Explore the analysis](analysis.ipynb) · [Download the offline classifier](Galaxy10.html) · [Inspect the CNN](model.py)
 
-![Ten Galaxy10 test galaxies with observed labels and eight-view CNN predictions. The disturbed and tightly wound examples are both mistaken for loosely wound spirals.](figures/galaxy-gallery.jpg)
+![Ten Galaxy10 test galaxies with observed labels and eight-view CNN predictions. The disturbed and tightly wound examples are both mistaken for loosely wound spirals.](figures/galaxy-gallery-light.jpg)
 
 Compare the second and third galaxies in the bottom row. Their spiral arms wind differently, yet the CNN assigns both to the same class. The gallery shows the first test example from each class, including both mistakes. [Image credits](#data-credit) · [Rebuild the gallery](gallery.py)
 
