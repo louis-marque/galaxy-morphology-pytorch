@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaxy10 — Observatoire neuronal</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#ffffff1a;--sub:#adb2c6;--lilac:#b3a5ff;--pad:clamp(20px,3vw,54px);--side:clamp(284px,23vw,350px)}
+body{margin:0;color:#f8f8ff;background:#070810;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.01em}
+#shell{position:relative;isolation:isolate;min-height:100dvh;height:max(100dvh,720px);overflow:hidden;background:radial-gradient(ellipse at 48% 47%,#31205460,transparent 46%),radial-gradient(ellipse at 18% 55%,#0b345052,transparent 48%),linear-gradient(125deg,#090b15,#080812 70%,#100e20)}
+#stars{position:absolute;inset:0;pointer-events:none;z-index:-1}
+header,.row,.tools,.brand,.controls,.badge,.legend,.playline,.tabs,.nav{display:flex;align-items:center}
+header,.row,.playline{justify-content:space-between}
+header{height:84px;margin:0 var(--pad);border-bottom:1px solid var(--line);position:relative;z-index:5}
+.brand{font-size:23px;font-weight:650;letter-spacing:-1px;gap:12px}
+.brand small{border-left:1px solid #ffffff36;padding-left:17px;margin-left:5px;font-weight:400;font-size:14px;color:var(--sub);letter-spacing:0}
+svg{display:block;width:19px;height:19px;flex:none}
+.brand svg{height:37px;width:37px}
+button,select{font:inherit;border:0;background:transparent;color:inherit;cursor:pointer;transition:background .18s,transform .18s}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}
+button:hover,select:hover{background:#ffffff18}
+button:active{transform:scale(.96)}
+:focus-visible{outline:2px solid #aebeff;outline-offset:3px}
+.tools,.nav{gap:8px}
+.round,.pill{width:39px;height:39px;border-radius:50%;background:#ffffff08;border:1px solid var(--line)}
+.pill{width:auto;border-radius:30px;padding:0 16px}
+.glass{background:linear-gradient(135deg,#252635d9,#151620e8);backdrop-filter:blur(28px);border:1px solid #ffffff21;box-shadow:0 18px 55px #0003,inset 0 1px #ffffff08}
+#scene{position:absolute;left:0;top:84px;bottom:122px;right:calc(var(--side) + var(--pad));min-height:0}
+canvas,#labels{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+#labels,.heading{pointer-events:none}
+#labels span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#acb3cf;font-size:12px;font-weight:500;letter-spacing:.02em;transition:color .25s}
+#labels .hot{color:#fff;text-shadow:0 0 12px #9aabff}
+#labels .hot:after{content:'';position:absolute;top:calc(100% + 4px);left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:#cabaff;box-shadow:0 0 8px #cfbaff}
+.heading{position:absolute;top:6%;left:var(--pad)}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
+.badge{gap:8px;color:#c0b5ff}
+.badge:before{content:'';width:6px;height:6px;background:#a698ff;border-radius:50%;box-shadow:0 0 10px #ac9aff}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,3.2vw,53px);letter-spacing:-.05em;font-weight:550;line-height:1.16;margin:9px 0 4px}
+#explain{color:var(--sub);font-size:15px}
+.legend{position:absolute;bottom:4%;left:var(--pad);gap:17px;font-size:12px;color:var(--sub);pointer-events:none}
+.legend span:before{display:inline-block;content:'';width:7px;height:7px;border-radius:50%;background:var(--dot);margin-right:7px;box-shadow:0 0 10px var(--dot)}
+aside{position:absolute;right:var(--pad);top:calc(50% + 26px);transform:translateY(-50%);width:var(--side);border-radius:26px;padding:18px;z-index:3}
+.hero{height:clamp(155px,24vh,240px);overflow:hidden;border-radius:16px;position:relative;background:#14141e}
+#photo{width:100%;height:100%;object-fit:cover}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,#060715ed)}
+.ref{position:absolute;bottom:13px;left:15px;z-index:1}
+.ref small{color:#dcdfed;font-size:12px}
+h2{font-weight:550;letter-spacing:-.035em;font-size:21px}
+#picker{width:100%;height:41px;border-radius:12px;background:#ffffff0b;margin:10px 0 18px;font-size:13px}
+#picker:hover{background:#ffffff1c}
+.tabs{background:#090a135e;border-radius:12px;padding:4px;margin:10px 0 15px}
+.tabs button{width:50%;border-radius:9px;height:30px;font-size:13px;color:var(--sub)}
+.tabs button[aria-pressed=true]{color:white;background:#414252;box-shadow:0 2px 6px #0003}
+#scores{font-variant-numeric:tabular-nums;font-size:13px}
+#scores b{font-weight:500}
+.track{margin:7px 0 14px;border-radius:6px;background:#ffffff0d;overflow:hidden}
+.track div{height:5px;background:#71768d;border-radius:6px}
+.track:nth-child(2) div{background:linear-gradient(90deg,#7aafff,#c2aaff)}
+#scores .row:first-child b{color:#cabbff}
+#verdict{font-size:12px;border-top:1px solid var(--line);padding-top:12px;color:var(--sub)}
+#verdict.match{color:#86e0cb}
+.controls{position:absolute;left:0;right:calc(var(--side) + var(--pad));bottom:38px;justify-content:center;gap:10px}
+.dock{display:flex;gap:10px;align-items:center;padding:9px 14px 9px 10px;border-radius:40px}
+#play{background:#f8f9ff;color:#141524;border-radius:100%;width:43px;height:43px}
+#play:hover{background:#c9caff}
+#reset{border:none;background:none;width:30px}
+#fly{font-weight:500;padding:10px 12px;border-radius:25px;white-space:nowrap}
+#fly svg{color:#b4a1ff}
+select{border-radius:12px;padding:6px 3px;font-size:13px}option{background:#1b1b2b}
+input{accent-color:#c3b4ff;cursor:pointer}
+#time{width:clamp(120px,17vw,310px);appearance:none;height:4px;background:linear-gradient(to right,#c0afff var(--progress,0%),#ffffff25 0);border-radius:5px}
+#time::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:white}
+#time::-moz-range-thumb{width:12px;height:12px;border:none;background:white}
+.sep{width:1px;height:24px;background:var(--line)}
+#counter{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+dialog{background:#191a28;color:white;padding:22px;width:min(92vw,510px);border:1px solid #ffffff26;border-radius:24px;box-shadow:0 20px 70px #0009}
+dialog::backdrop{background:#040511b0;backdrop-filter:blur(9px)}
+dialog p{margin:14px 0;color:#c6cadd;font-size:14px}a{color:#c4b8ff}
+#choices{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0}
+#choices button{display:flex;flex-direction:column;justify-content:flex-start;font-size:11px;padding:4px;border-radius:10px}
+#choices img{width:100%;border-radius:9px;aspect-ratio:1}
+.active img{outline:2px solid var(--lilac)}
+#density{width:100%;margin:16px 0}#count{color:#c3baff}
+#restore{position:absolute;right:21px;top:20px;display:none;z-index:7}
+.focus #scene{inset:0}.focus header,.focus aside,.focus .heading,.focus .legend,.focus .controls{display:none}.focus #restore{display:flex}
+@media(max-width:950px){.brand small,#counter{display:none}.dock{gap:5px}#time{width:110px}.legend{gap:10px}.legend span{font-size:11px}}
+@media(max-width:800px){
+#shell{height:auto;min-height:100dvh;padding-bottom:18px}header{height:68px}.brand{font-size:19px;gap:6px}.brand svg{width:28px}.tools{gap:6px}.round{width:35px;height:35px}.pill{padding:0 8px;height:35px}.pill span{display:none}
+#scene{position:relative;inset:auto;height:clamp(340px,52vh,520px)}.heading{top:18px}.legend{bottom:12px}
+#labels span{font-size:10px}#explain{font-size:13px}h1{font-size:28px}
+.controls{position:relative;inset:auto;margin:8px auto 16px}.dock{padding:7px 10px;gap:6px}
+#time{width:27vw}#fly{padding:8px;font-size:12px}#fly svg{display:none}
+#play{width:35px;height:35px}.sep{display:none}aside{transform:none;position:relative;inset:auto;width:calc(100% - 32px);max-width:510px;margin:auto}
+.hero{height:142px}.focus #scene{height:100dvh}.focus #shell{padding:0}#choices{grid-template-columns:repeat(3,1fr)}
+}
+:root{color-scheme:light;--line:#e4e6eb;--sub:#626672;--lilac:#0071e3;--blue:#006bd6}
+body,#shell{color:#1d1d1f;background:white}
+#shell{height:max(100dvh,755px);background:linear-gradient(white 84px,#f6f7fa 84px)}
+.brand svg{stroke:#0071e3}.brand svg circle{fill:#151823}.brand small{border-color:var(--line)}
+.round,.pill{background:#f5f5f7;border-color:#eeeff2}
+button:hover,select:hover,#reset:hover,#picker:hover{background:#e8eef7}
+#focus,#play{background:var(--blue);color:white}
+#focus:hover,#play:hover{background:#007aff}
+#scene,aside.glass,.dock,.glass,dialog{background:white;border:1px solid #e3e5ea;box-shadow:0 6px 24px #17253808,0 1px 3px #17253805;backdrop-filter:none}
+#scene{left:var(--pad);right:calc(var(--side) + var(--pad) + 22px);top:108px;bottom:122px;border-radius:28px;overflow:hidden}
+.heading,.legend{left:26px}
+.heading{top:26px}.legend{bottom:23px}
+.legend span:before,.badge:before{box-shadow:none}
+.badge,#fly svg,#count,a,#scores .row:first-child b{color:var(--blue)}
+.badge:before{background:var(--blue)}
+#labels span{color:#606574;font-weight:500}
+#labels .hot{color:var(--blue);text-shadow:none;font-weight:650}
+#labels .hot:after{background:#007aff;box-shadow:none}
+.controls{left:var(--pad);right:calc(var(--side) + var(--pad) + 22px);bottom:30px}
+#time{background:linear-gradient(to right,#007aff var(--progress,0%),#e2e5eb 0)}
+input{accent-color:var(--blue)}
+#time::-webkit-slider-thumb{background:white;box-shadow:0 1px 5px #101c3940;border:1px solid #dadfe6;width:16px;height:16px}
+#time::-moz-range-thumb{box-shadow:0 1px 5px #101c3940}
+option{background:white}
+aside.glass{top:108px;bottom:auto;transform:none;padding:20px}
+.ref{color:white}.ref small{color:#f4f4f6}
+#picker{background:#edf5ff;color:var(--blue);font-weight:550}
+.tabs{background:#eff0f3}.tabs button[aria-pressed=true]{color:#1d1d1f;background:white;box-shadow:0 1px 5px #11182720}
+.track{background:#e8ebf0}.track div{background:#9daac0}.track:nth-child(2) div{background:#007aff}
+#scores .row{padding:0 2px}
+#verdict{background:#f5f5f7;border-radius:12px;padding:12px;border:0;text-align:center}
+#verdict.match{background:#eaf8f0;color:#137044}
+dialog{color:#1d1d1f}dialog p{color:#4d5260}dialog::backdrop{background:#11182740}
+.focus #scene{border:0;border-radius:0}
+@media(max-width:800px){
+#shell{height:auto;background:linear-gradient(white 68px,#f6f7fa 68px)}
+#scene{inset:auto;margin:14px 14px 0;border-radius:22px}
+.heading,.legend{left:16px}.heading{top:18px}.legend{bottom:17px}
+.legend{gap:9px;font-size:10px}.legend span{font-size:10px}
+.controls{inset:auto;margin:12px auto}
+aside.glass{inset:auto;padding:16px}
+.focus #scene{margin:0}
+}
+</style></head>
+<body><div id="shell">
+
+<header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="#cbc1ff" stroke-width="1.7"><g transform="rotate(-35 20 20)"><ellipse cx="20" cy="20" rx="19" ry="7"/><ellipse cx="20" cy="20" rx="15" ry="13" transform="rotate(58 20 20)"/></g><circle cx="20" cy="20" r="4" fill="white" stroke="none"/></svg>Galaxy10<small>Explorateur neuronal</small></div>
+<div class="tools"><button class="pill" id="settings" title="Réglages" data-icon="sliders"><span>Réglages</span></button><button class="round" id="help" title="Guide et crédits" data-icon="help"></button><button class="round" id="focus" title="Mode immersif" data-icon="expand"></button></div></header>
+<div id="scene"><canvas></canvas><div id="labels"></div>
+<div class="heading"><div class="eyebrow badge" id="number">Propagation</div><h1 id="step">Chargement…</h1><p id="explain"></p></div>
+<div class="legend"><span style="--dot:#007aff">Poids positif</span><span style="--dot:#da4374">Poids négatif</span><span style="--dot:#824de0">Regroupement</span></div></div>
+<button class="round glass" id="restore" title="Quitter le mode immersif" data-icon="close"></button>
+<div class="controls"><div class="dock glass"><button id="play" title="Pause"></button><button class="round" id="reset" title="Revenir au début" data-icon="reset"></button><input id="time" type="range" min="0" max="800" value="0" aria-label="Progression"><span id="counter"></span><select id="speed" aria-label="Vitesse"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><div class="sep"></div><button id="fly" data-icon="fly"><span id="flyLabel">Traverser</span></button></div></div>
+<aside class="glass"><div class="hero"><img id="photo" alt="Galaxie sélectionnée"><div class="ref"><small>Classe de référence</small><h2 id="actual"></h2></div></div>
+<button id="picker" data-icon="grid">Changer de galaxie</button>
+<div class="eyebrow">Prédiction du modèle</div><div class="tabs"><button id="one" aria-pressed="true">Vue originale</button><button id="eight" aria-pressed="false">8 orientations</button></div><div id="scores"></div><div id="verdict"></div></aside>
+
+</div>
+<dialog id="gallery"><div class="row"><h2>Choisir une galaxie</h2><button class="round close" title="Fermer" data-icon="close"></button></div><div id="choices"></div></dialog>
+<dialog id="options"><div class="row"><h2>Réglages</h2><button class="round close" title="Fermer" data-icon="close"></button></div><p>Connexions affichées <b id="count"></b></p><input type="range" id="density" min="5" max="100" step="5" value="25" aria-label="Densité des connexions"><p>Les poids les plus forts restent visibles. Ce réglage ne modifie pas les prédictions.</p><label><input id="showlabels" type="checkbox" checked> Noms des couches</label></dialog>
+<dialog id="guide"><div class="row"><h2>Explorer le CNN</h2><button class="round close" title="Fermer" data-icon="close"></button></div>
+<p>Fais glisser la scène pour tourner, utilise la molette pour zoomer ou le clic droit pour déplacer la caméra. Sur écran tactile, pince avec deux doigts. Espace suspend la lecture et Échap quitte le mode immersif.</p>
+<p>Les quatre blocs regroupent les réponses de chaque canal en un point. Leur éclat dépend de l’activation maximale, normalisée dans chaque couche. Chaque filtre 3 × 3 est représenté par son coefficient le plus fort en valeur absolue après normalisation par lot. Les liens violets indiquent le regroupement spatial.</p>
+<p>Le réseau de 88 042 paramètres est représenté avec la vue originale. Sélectionne « 8 orientations » pour comparer la moyenne des scores sur quatre rotations et leurs reflets. Les résultats sont précalculés, les trois meilleurs scores sont affichés. L’animation est schématique.</p>
+<p>Louis Marque · <a href="https://doi.org/10.5281/zenodo.10845026">Galaxy10 DECaLS, W. Henry Leung & Jo Bovy</a> · Images redimensionnées · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></dialog>
+<script src="app.js"></script></body></html>

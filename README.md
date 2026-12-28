@@ -6,6 +6,16 @@
 
 [Explore the analysis](analysis.ipynb) · [Download the offline classifier](Galaxy10.html) · [Inspect the CNN](model.py)
 
+### Explore the CNN in 3D
+
+[Galaxy10 Studio](Galaxy10-Studio.html) · [Source and build instructions](Galaxy10-3D/)
+
+Download the HTML file using **Download raw file** and open it locally in a WebGL 2 browser. Choose one of ten galaxies, rotate the network and step through its layers. The diagram simplifies the connections and shows the original view. The results panel compares the original prediction with the average over eight orientations.
+
+[![Galaxy10 Studio showing the second convolutional block and predictions for a barred spiral](figures/galaxy10-studio.png)](Galaxy10-Studio.html)
+
+### Test examples
+
 ![Ten Galaxy10 test galaxies with observed labels and eight-view CNN predictions. The disturbed and tightly wound examples are both mistaken for loosely wound spirals.](figures/galaxy-gallery-light.jpg)
 
 Compare the second and third galaxies in the bottom row. Their spiral arms wind differently, yet the CNN assigns both to the same class. The gallery shows the first test example from each class, including both mistakes. [Image credits](#data-credit) · [Rebuild the gallery](gallery.py)
