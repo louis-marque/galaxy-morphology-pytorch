@@ -8,11 +8,13 @@
 
 ### Explore the CNN in 3D
 
-[Galaxy10 Studio](Galaxy10-Studio.html) · [Source and build instructions](Galaxy10-3D/)
+<a href="https://galaxy10-studio-lm.gratefulconch128.chatgpt.site"><img src="figures/launch-studio.png" width="310" alt="Launch Galaxy10 Studio"></a>
 
-Download the HTML file using **Download raw file** and open it locally in a WebGL 2 browser. Choose one of ten galaxies, rotate the network and step through its layers. The diagram simplifies the connections and shows the original view. The results panel compares the original prediction with the average over eight orientations.
+[Open the interactive 3D demo](https://galaxy10-studio-lm.gratefulconch128.chatgpt.site) · [Offline HTML](Galaxy10-Studio.html) · [Source and build instructions](Galaxy10-3D/)
 
-[![Galaxy10 Studio showing the second convolutional block and predictions for a barred spiral](figures/galaxy10-studio.png)](Galaxy10-Studio.html)
+Click the button or the image below to open the live demo in a WebGL 2 browser. Choose one of ten galaxies, rotate the network and step through its layers. The diagram simplifies the connections and shows the original view. The results panel compares the original prediction with the average over eight orientations.
+
+[![Galaxy10 Studio showing the second convolutional block and predictions for a barred spiral](figures/galaxy10-studio.png)](https://galaxy10-studio-lm.gratefulconch128.chatgpt.site)
 
 ### Test examples
 
