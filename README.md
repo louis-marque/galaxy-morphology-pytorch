@@ -1,124 +1,57 @@
-# Galaxy morphology with PyTorch
+# Does a CNN recognise a rotated galaxy?
 
-**Can rotating a galaxy image help detect classification errors?** In the original validation set, the CNN changed its predicted class across rotations and reflections for 62 of 225 galaxies. After averaging eight probability vectors, it still misclassified 24 of those 62 (38.7%), compared with 22 of 163 (13.5%) when all views agreed. This exploratory finding needs replication.
+[Full study · 12 pages](Galaxy10-Study.pdf) · [Summary · 4 pages](Galaxy10.pdf) · [Results](study/data/results.md) · [Training notebook](Galaxy10.ipynb) · [Open in Colab](https://colab.research.google.com/github/louis-marque/galaxy-morphology-pytorch/blob/main/Galaxy10.ipynb)
 
-Averaging corrected 11 errors and introduced five. The net gain of six correct classifications is uncertain (exact paired test, p = 0.21).
+I started this personal project to learn PyTorch and explore how machine learning can help answer scientific questions. Turning a galaxy image by 90° preserves its morphology. Does a classifier keep the same answer? When it changes its mind, can that help us find mistakes?
 
-[Read the four-page report](Galaxy10_Orientation.pdf) · [Run the larger study in Colab](https://colab.research.google.com/github/louis-marque/galaxy-morphology-pytorch/blob/main/Galaxy10_v2.ipynb)
+<img src="study/orientations.png" alt="The same spiral galaxy under four quarter turns, with and without a horizontal reflection" width="680">
 
-## Larger study (v2) — full training pending
+Each column adds a quarter turn. The bottom row starts from a horizontal reflection. The eight images are views of **one galaxy**, so they contribute one decision to the test score.
 
-The new stratified split allocates 12,373 images to training, 2,651 to validation and 2,651 to testing. The catalogue has previously been used in v1. All nine runs start independently of the archived weights. Three seeds compare a CNN with and without training augmentation and a fine-tuned ResNet-18 reference. Each checkpoint is evaluated on one, four and eight views. The primary comparison measures the effect of eight-view averaging on the augmented CNN.
+## What changed when I averaged the predictions?
 
-In Colab select a GPU, run all cells and authorize Drive access. If the download fails, place Galaxy10_DECals_NoDuplicated.h5 in MyDrive/Galaxy10_v2 and rerun. The notebook exports Galaxy10_results_v2.zip there. Keep datasets, checkpoints and local outputs out of version control.
+I trained each model three times and evaluated each checkpoint on the same 2,651 galaxies. The table shows mean accuracy across seeds. For each galaxy, I averaged the class probabilities before choosing a label.
 
-Local workflow with Python 3.11 from the repository root
+| Training | Original | Four rotations | Eight symmetries | Macro F1, eight views |
+|---|---:|---:|---:|---:|
+| Compact CNN | 73.71% | 76.95% | 77.47% | 0.7369 |
+| CNN with augmentation | 77.19% | 78.70% | 78.98% | 0.7614 |
+| Fine-tuned ResNet-18 with augmentation | 80.66% | 82.92% | **83.33%** | **0.8156** |
 
-```bash
-pip install torch torchvision numpy scipy h5py scikit-learn reportlab pillow
-python study_v2.py archive
-python check_views.py
-python paper.py
-python study_v2.py smoke
-# Full study requires the original HDF5 and access to ImageNet weights
-python study_v2.py train Galaxy10_DECals_NoDuplicated.h5
-python study_v2.py evaluate Galaxy10_DECals_NoDuplicated.h5
-```
+For the augmented CNN, averaging eight views corrected 336 predictions and introduced 194 errors across the three runs. The net gain was **1.79 percentage points** (95% paired bootstrap interval from 1.21 to 2.38). I resampled galaxies within class, keeping the three predictions for each galaxy together.
 
-The smoke test checks code paths on ten archived examples. Only a full run can produce v2 performance estimates. All demos and scores below refer to v1.
+## Can disagreement identify errors?
 
-[Explore the analysis](analysis.ipynb) · [Download the offline classifier](Galaxy10.html) · [Inspect the CNN](model.py)
+When the augmented CNN predicted different labels across views, the averaged decision was wrong **47.6%** of the time. When all eight labels agreed, the error rate was **10.5%**.
 
-### Explore the CNN in 3D
+For a practical comparison I gave two review rules the same number of slots per run. Across 2,255 slots, disagreement flagged 1,073 errors. Selecting the lowest-confidence predictions found 1,133. This exploratory comparison favours confidence ranking at that budget.
 
-<a href="https://galaxy10-studio-lm.gratefulconch128.chatgpt.site"><img src="figures/launch-studio.png" width="310" alt="Launch Galaxy10 Studio"></a>
+## Reproduce the analysis
 
-[Open the interactive 3D demo](https://galaxy10-studio-lm.gratefulconch128.chatgpt.site) · [Offline HTML](Galaxy10-Studio.html) · [Source and build instructions](Galaxy10-3D/)
+The duplicate-removed Galaxy10 DECaLS catalogue contains 17,675 entries. Two stratified draws produced 12,373 training, 2,651 validation and 2,651 test images. The catalogue was also used for exploratory work. These are internal estimates. A different survey would provide a stronger generalisation check.
 
-Click the button or the image below to open the live demo in a WebGL 2 browser. Choose one of ten galaxies, rotate the network and step through its layers. The diagram simplifies the connections and shows the original view. The results panel compares the original prediction with the average over eight orientations.
+**Without a GPU**, run these commands from the repository root with Python 3.11 or later.
 
-[![Galaxy10 Studio showing the second convolutional block and predictions for a barred spiral](figures/galaxy10-studio.png)](https://galaxy10-studio-lm.gratefulconch128.chatgpt.site)
-
-### Test examples
-
-![Ten Galaxy10 test galaxies with observed labels and eight-view CNN predictions. The disturbed and tightly wound examples are both mistaken for loosely wound spirals.](figures/galaxy-gallery-light.jpg)
-
-Compare the second and third galaxies in the bottom row. Their spiral arms wind differently, yet the CNN assigns both to the same class. The gallery shows the first test example from each class, including both mistakes. [Image credits](#data-credit) · [Rebuild the gallery](gallery.py)
-
-## Try the classifier
-
-Download the raw HTML file from GitHub and open it locally in a modern browser. Choose one of the ten examples or import a centered galaxy image. Toggle eight-view averaging to compare predictions. The French interface shows the four highest scores. All computation runs locally in a web worker. Uploaded images stay on your device.
-
-The demo embeds the trained weights and one resized test example per class. It folds batch normalization into convolution weights. The ten example predictions match the PyTorch classes, with maximum absolute probability error below 0.000001 in a JavaScript engine check. Browser resizing of new images can differ from training preprocessing. Treat scores as uncalibrated, especially on images from other surveys.
-
-## Archived experiment (v1)
-
-The source contains 17,675 images after duplicate removal. I first selected 150 galaxies per class for a pilot and made a stratified 70/15/15 split. I retained the validation and test sets, then expanded training with all remaining images. The final split contains **17,225 training, 225 validation and 225 test** galaxies. The evaluation sets are nearly balanced, while training retains the remaining class imbalance.
-
-The network has four convolutional blocks with 16, 32, 64 and 96 channels. Each applies batch normalization, ReLU and max pooling. Adaptive pooling produces 3 × 3 features per channel. A linear layer predicts ten classes. Training used 96 × 96 RGB images, AdamW, a learning rate of 0.001, batches of 64 and 30 epochs. Each training image received a random quarter turn and optional reflection. Epoch 28 achieved the highest single-view validation macro F1 in the final run.
-
-I compared the original view with the average of eight softmax vectors from the dihedral group of the square. The ensemble gave both networks equal weight. For ResNet-18, I started with frozen ImageNet features, progressively unfroze residual stages and then trained all layers for 20 epochs with cosine decay. The table records the final Colab comparison. The included training script focuses on the selected CNN.
-
-| Validation strategy | Correct | Accuracy | Macro F1 |
-|---|---:|---:|---:|
-| CNN, original | 173 | 76.89% | 0.7690 |
-| **CNN, eight views** | **179** | **79.56%** | **0.7933** |
-| ResNet-18, original | 176 | 78.22% | 0.7801 |
-| ResNet-18, eight views | 176 | 78.22% | 0.7715 |
-| Ensemble, original | 176 | 78.22% | 0.7796 |
-| Ensemble, eight views | 177 | 78.67% | 0.7766 |
-
-## Where the model fails
-
-![Confusion matrix showing counts for each of the ten classes](figures/confusion.png)
-
-The CNN identified all 23 edge-on galaxies with a bulge, but only 7 of 22 disturbed galaxies. Seven of the 23 tightly wound unbarred spirals were classified as loosely wound. These distinctions deserve closer inspection before extending the classifier to other surveys.
-
-| Selected CNN on test | Estimate | 95% bootstrap interval |
-|---|---:|---:|
-| Accuracy | 81.33% | 76.89–85.33% |
-| Macro F1 | 0.8041 | 0.7544–0.8486 |
-
-Intervals use 10,000 resamples within true classes, with one observation per galaxy. They condition on a fitted checkpoint and the class mix. Training variability and model selection are outside these intervals. An early baseline already used the test split. Treat this as a project benchmark. A fresh holdout would provide stronger evidence of generalization.
-
-## Reproduce the original results (v1)
-
-Use Python 3.11 or 3.12 from the repository root. To audit the saved predictions without PyTorch or the original dataset, run
-
-```bash
-python -m pip install numpy scikit-learn
-python report.py
-```
-
-For the full workflow, install the remaining dependencies and check the checkpoint against the examples.
-
-```bash
-python -m pip install -r requirements.txt
+~~~bash
+python -m pip install numpy matplotlib pillow
+cd study
+python restore.py
 python verify.py
-python figures.py
-python gallery.py
-python build_demo.py
-```
+python analysis.py
+~~~
 
-Open [analysis.ipynb](analysis.ipynb) in Jupyter with the same environment. For an optional browser check, install Playwright, run `python -m playwright install chromium`, then run `python check_demo.py`.
+[verify.py](study/verify.py) checks the split, predictions and scores. [analysis.py](study/analysis.py) reproduces the figures, bootstrap intervals and individual examples. The [exports](study/chunks/) store each prediction file in two parts. The restore script checks the SHA-256 of every file. The [results folder](study/data/) contains the split indices and validation histories, without model weights. [LaTeX sources and figures](Galaxy10-LaTeX.zip) compile with pdfLaTeX using main.tex.
 
-To retrain, download [Galaxy10_DECals_NoDuplicated.h5](https://zenodo.org/records/10845026/files/Galaxy10_DECals_NoDuplicated.h5?download=1) and run
+**To train from scratch**, open the notebook above in Colab, select a GPU and run the cells in order. Review the code before granting Drive access. The notebook downloads the dataset from Zenodo, selects checkpoints by validation macro F1 and writes the results to MyDrive/Galaxy10/Galaxy10_results.zip. The code fingerprint in the published protocol identifies the training script used for the reported runs. The standalone notebook has been reorganised for distribution.
 
-```bash
-python train.py Galaxy10_DECals_NoDuplicated.h5
-```
+## Explore the network
 
-The script verifies the source checksum, uses the saved split and writes a new candidate.npz. The original weights remain intact. Training used a Colab T4 GPU. Hardware and library differences can change the best epoch.
+[Open Galaxy10 Studio](https://galaxy10-studio-lm.gratefulconch128.chatgpt.site) · [Offline viewer](Galaxy10-Studio.html) · [3D source](Galaxy10-3D/)
 
-## Included artifacts
+The interactive demo illustrates how a compact CNN processes an image using separate example weights. Use the study exports above for the reported scores.
 
-- [cnn.npz](artifacts/cnn.npz) contains the selected PyTorch state dictionary as numeric arrays.
-- [split.npz](artifacts/split.npz) contains zero-based HDF5 row indices in the original experiment order.
-- [results.npz](artifacts/results.npz) contains test labels and averaged probabilities, validation labels and per-view probabilities, plus ten example tensors. The first test example of each morphology was used, including mistakes.
+## Credits
 
-## Data credit
+[Galaxy10 DECaLS](https://doi.org/10.5281/zenodo.10845026) by W. Henry Leung and Jo Bovy, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Images originate from the DESI Legacy Imaging Surveys, with classifications from Galaxy Zoo volunteers. I resized, rotated and reflected the examples and shortened class labels.
 
-W. Henry Leung and Jo Bovy, [Galaxy10 DECaLS, v1](https://doi.org/10.5281/zenodo.10845026), Zenodo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Images originate from the DESI Legacy Imaging Surveys and annotations from Galaxy Zoo volunteers. This project uses the duplicate-removed version, subsets the labels, resizes images to 96 × 96 and applies rotations and reflections. Class names are shortened and translated in the demo. The full HDF5 file remains on Zenodo.
-
-Project by Louis Marque.
-
+Louis Marqué
