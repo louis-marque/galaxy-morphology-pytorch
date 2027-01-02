@@ -1,10 +1,35 @@
-# Galaxy morphology with PyTorch
+# Galaxy10 · Does a CNN recognise a rotated galaxy?
 
-**Can rotating a galaxy image help detect classification errors?** In the original validation set, the CNN changed its predicted class across rotations and reflections for 62 of 225 galaxies. After averaging eight probability vectors, it still misclassified 24 of those 62 (38.7%), compared with 22 of 163 (13.5%) when all views agreed. This exploratory finding needs replication.
+I started this project to learn PyTorch and explore how machine learning can support scientific analysis. The same galaxy can appear at any angle in an image. I wanted to know when a classifier changes its mind, and whether that helps identify errors.
 
-Averaging corrected 11 errors and introduced five. The net gain of six correct classifications is uncertain (exact paired test, p = 0.21).
+[Two-page report](Galaxy10_Review.pdf) · [Interactive CNN](https://galaxy10-studio-lm.gratefulconch128.chatgpt.site) · [Replication notebook](Galaxy10_v2.ipynb)
 
-[Read the four-page report](Galaxy10_Orientation.pdf) · [Run the larger study in Colab](https://colab.research.google.com/github/louis-marque/galaxy-morphology-pytorch/blob/main/Galaxy10_v2.ipynb)
+## What I found on 225 validation galaxies
+
+| Prediction rule | Correct | Accuracy | Macro F1 |
+|---|---:|---:|---:|
+| Original view | 173 | 76.9% | 0.769 |
+| Mean over four quarter turns | 177 | 78.7% | 0.785 |
+| Mean over four turns and their mirror images | 179 | 79.6% | 0.793 |
+
+Averaging eight views fixed 11 mistakes and introduced five. The net gain of six correct classifications is uncertain (paired exact McNemar test, p = 0.21).
+
+**If I could review 62 images, which would I choose?** The model disagreed with itself on 62 galaxies. This flagged 24 of the 46 errors made after averaging. Selecting the 62 lowest-confidence predictions instead caught 28. Both lists included the same 23 errors. This is a retrospective comparison on a single checkpoint. The review budget came from the number of disagreements.
+
+Confidence here means the maximum of the averaged probabilities. Each galaxy counts once. The original test set was inspected during development and lacks the per-view predictions needed to repeat this comparison.
+
+## Reproduce the comparison without a GPU
+
+```bash
+pip install numpy scipy pillow reportlab
+python review.py
+python -m unittest test_review
+python review_report.py
+```
+
+For v2, run `python review.py path/to/predictions/*.npz` on the per-run prediction files. The secondary analysis compares both rules at each run's own disagreement count. The primary endpoint remains unchanged.
+
+[Original four-page report](Galaxy10_Orientation.pdf) · [Run the larger study in Colab](https://colab.research.google.com/github/louis-marque/galaxy-morphology-pytorch/blob/galaxy10-review/Galaxy10_v2.ipynb)
 
 ## Larger study (v2) — full training pending
 
@@ -121,4 +146,5 @@ The script verifies the source checksum, uses the saved split and writes a new c
 W. Henry Leung and Jo Bovy, [Galaxy10 DECaLS, v1](https://doi.org/10.5281/zenodo.10845026), Zenodo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Images originate from the DESI Legacy Imaging Surveys and annotations from Galaxy Zoo volunteers. This project uses the duplicate-removed version, subsets the labels, resizes images to 96 × 96 and applies rotations and reflections. Class names are shortened and translated in the demo. The full HDF5 file remains on Zenodo.
 
 Project by Louis Marque.
+
 
